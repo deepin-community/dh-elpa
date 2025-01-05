@@ -83,7 +83,9 @@ set and disagree."
     (narrow-to-region start (point))
     (require 'lisp-mnt)
     ;; Use some headers we've invented to drive the process.
-    (let* ((requires-str (lm-header "package-requires"))
+    (let* ((requires-list (lm-header-multiline "package-requires"))
+	   (requires-str (and requires-list
+			      (mapconcat #'identity requires-list " ")))
 	   ;; Prefer Package-Version; if defined, the package author
 	   ;; probably wants us to use it.  Otherwise try Version.
 	   (pkg-version
@@ -157,9 +159,10 @@ a pre-release).  The Debian package maintainer should patch the
 upstream source to include a proper Package-Version: header in
 such a case."
   (when version
-    (replace-regexp-in-string
-     "~" "-"
-     (replace-regexp-in-string "~bpo.*$" "" version))))
+    (let* ((version (replace-regexp-in-string "~bpo.*$" "" version))
+           (version (replace-regexp-in-string "[+-~]git.*$" "-git" version))
+           (version (replace-regexp-in-string "~" "-" version)))
+      version)))
 
 (defun null-empty-string (str)
   "If STR is a string of length zero, return nil.  Otherwise, return STR."
@@ -184,7 +187,7 @@ These are packaged separately for two reasons:
 - it permits use of addons with older versions of Emacs, for
   which the dependency is not yet a built-in package."
   (let ((non-elpa '(emacs))
-        (packaged-separately '(let-alist seq xref org project)))
+        (packaged-separately '(let-alist transient seq xref org project)))
     (cl-remove-if (lambda (dep)
 		    (let ((pkg (car dep)))
                       (or (memq pkg non-elpa)

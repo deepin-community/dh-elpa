@@ -1,1 +1,7 @@
-.pc/
+/debian/dh-elpa.debhelper.log
+/debian/dh-elpa.postinst.debhelper
+/debian/dh-elpa.prerm.debhelper
+/debian/dh-elpa.substvars
+/debian/files
+/dh_elpa.1
+/dh_elpa_test.1
